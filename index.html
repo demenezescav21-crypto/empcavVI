@@ -1043,9 +1043,7 @@ function setSkirts(on){skGoal=on?1:0;dirty=true}
  for(const x of[-2.54,-3.4])for(const z of[0.8,-0.8]){add(box(0.09,0.01,0.07),M.camo,P,null,[x,Y+0.006,z],null,{edges:true});add(new T.TorusGeometry(0.026,0.007,8,18),M.dark,P,null,[x,Y+0.026,z])}
  for(const z of[0.68,-0.68]){add(cyl(0.085,0.09,0.016,28),M.camo,P,null,[-1.86,Y+0.008,z],null,{edges:true});add(box(0.1,0.012,0.018),M.dark,P,null,[-1.86,Y+0.022,z])}
  for(const z of[0.52,-0.52])for(const x of[-1.78,-2.28])add(box(0.05,0.014,0.09),M.dark,P,null,[x,Y+0.008,z>0?z-0.16:z+0.16]);
- /* cabo de reboque sobre a borda direita da tampa, com a alça pendurada na traseira */
- tube([[-2.5,Y+0.022,-1.06],[-3.0,Y+0.022,-1.075],[-3.5,Y+0.022,-1.05],[-3.66,Y-0.02,-0.98],[-3.72,1.42,-0.95],[-3.71,1.26,-0.97]],0.016,M.rust,P);
- add(new T.TorusGeometry(0.045,0.014,8,20),M.rust,P,null,[-3.72,1.2,-0.975],[0,Math.PI/2,0])}
+}
 /* perfis estendidos ao longo de x: cada anel é [x, [[z,y],...]] (convexo); z vira sz*z */
 function prismX(rings,sz,mat,part){for(let i=0;i<rings.length-1;i++){const R=([x,p])=>p.map(([u,y])=>[x,y,sz*u]);add(loft(R(rings[i]),R(rings[i+1])),mat,part,null,null,null,{edges:true})}}
 const low=(p,k)=>p.map(([u,y])=>[u,y>1.45?1.45+(y-1.45)*k:y]);
@@ -1090,15 +1088,14 @@ const red=new T.MeshStandardMaterial({color:0xb01818,roughness:0.3,emissive:0x40
   add(cyl(0.045,0.045,0.02,18),red,null,null,[RX-0.2,0.92,sz*1.5],ROTZ);
   add(new T.TorusGeometry(0.07,0.025,8,16),M.steel,null,null,[RX+0.02,0.85,sz*0.85],[0,Math.PI/2,0]);
   add(box(0.1,0.12,0.12),M.dark,null,null,[RX-0.02,0.85,sz*0.85])}
- add(box(0.2,0.26,1.0),M.camo,null,null,[RX-0.13,1.29,-0.6],null,{edges:true});
- for(const z of[-0.3,-0.9])add(box(0.012,0.28,0.04),M.dark,null,null,[RX-0.235,1.29,z]);
+ add(box(0.2,0.26,0.88),M.camo,null,null,[RX-0.13,1.29,-0.55],null,{edges:true});
+ for(const z of[-0.3,-0.82])add(box(0.012,0.28,0.04),M.dark,null,null,[RX-0.235,1.29,z]);
  add(box(0.1,0.16,0.16),M.dark,null,null,[RX-0.07,1.12,-0.02]);
  add(new T.TorusGeometry(0.06,0.022,8,16,Math.PI*1.3),M.steel,null,null,[RX-0.15,1.1,-0.02],[0,Math.PI/2,0]);
  add(cyl(0.12,0.12,0.05,24),M.dark,null,null,[RX-0.06,1.3,0.32],ROTZ);
  add(cyl(0.05,0.05,0.02,12),M.steel,null,null,[RX-0.09,1.3,0.32],ROTZ);
  for(let r=0;r<2;r++)for(let c=0;c<2;c++)add(box(0.06,0.09,0.09),M.dark,null,null,[RX-0.05,1.06-r*0.11,0.2+c*0.12]);
- add(box(0.06,0.14,0.08),M.dark,null,null,[RX-0.05,1.24,0.05]);
- tube([[RX-0.08,1.38,0.62],[RX-0.12,1.2,0.7],[RX-0.1,0.98,0.66],[RX-0.08,1.0,0.5]],0.018,M.rust)}
+ add(box(0.06,0.14,0.08),M.dark,null,null,[RX-0.05,1.24,0.05]);}
 /* frente: faróis com grade, ganchos, elos sobressalentes, farol de busca */
 for(const sz of[1,-1]){
   const g=new T.Group();g.position.set(3.3,1.13,sz*0.95);extG.add(g);add(box(0.16,0.2,0.24),M.camo,'farol',g,[-0.04,0,0]);add(cyl(0.075,0.075,0.08,18),M.dark,'farol',g,[0.06,0,0],ROTZ);add(cyl(0.062,0.062,0.02,18),M.lens,'farol',g,[0.1,0,0],ROTZ);
@@ -1115,8 +1112,35 @@ for(const sz of[1,-1]){
 /* escotilha e periscópios do motorista (frente direita) */
 add(cyl(0.3,0.3,0.06,28),M.camo,'escmot',null,[2.0,1.49,-0.62],null,{edges:true});
 for(let i=0;i<3;i++)add(box(0.08,0.07,0.16),M.glass,'escmot',null,[2.32,1.5,-0.42-i*0.2],[0,0,-0.2]);
-/* cabo de reboque ao longo do deck */
-for(const sz of[1,-1])tube([[1.9,1.48,sz*1.5],[0.2,1.48,sz*1.52],[-1.0,1.48,sz*1.5],[-1.3,1.48,sz*1.45]],0.022,M.rust);
+/* cabos de aço para reboque, um de cada lado: correm pela borda do chassi, sobem na torre de admissão, passam por cima das grades
+   do motor e descem pela traseira, com a alça pendurada. A outra alça fica deitada na frente */
+{const P='cabos',R=0.026,CABO=new T.MeshStandardMaterial({vertexColors:true,roughness:0.7,metalness:0.35}),LUVA=new T.MeshStandardMaterial({color:0x59604a,roughness:0.6,metalness:0.35});
+ /* seis pernas torcidas em relevo, com o sulco mais escuro */
+ const torcido=cv=>{const L=cv.getLength(),n=Math.round(L/0.02),g=new T.TubeGeometry(cv,n,R,24,false),p=g.attributes.position,cor=new Float32Array(p.count*3),a=new T.Color(0x2b2c25),b=new T.Color(0x7d7d6c),k=new T.Color(),v=new T.Vector3();
+  for(let i=0;i<=n;i++){const c=cv.getPointAt(i/n),N=g.normals[i],B=g.binormals[i];
+   for(let j=0;j<=24;j++){const h=[0,0.8,1,0.8][j%4],t=j/24*Math.PI*2+i/n*L*Math.PI*2/0.36,r=R-0.006*(1-h),q=i*25+j; /* a malha gira junto com as pernas */
+    v.copy(c).addScaledVector(N,-Math.cos(t)*r).addScaledVector(B,Math.sin(t)*r);p.setXYZ(q,v.x,v.y,v.z);k.copy(a).lerp(b,h);cor.set([k.r,k.g,k.b],q*3)}}
+  g.setAttribute('color',new T.BufferAttribute(cor,3));g.computeVertexNormals();return g};
+ for(const sz of[1,-1]){
+  const pts=[[1.42,1.492,1.5],[1.18,1.484,1.5],[1.0,1.478,1.5],[0.2,1.478,1.515],[-0.6,1.478,1.505],[-1.2,1.478,1.51],[-1.4,1.488,1.512],[-1.52,1.568,1.514],[-1.64,1.634,1.516],[-1.8,1.639,1.516],[-2.3,1.639,1.518],[-2.44,1.661,1.52],[-2.6,1.689,1.49],[-2.95,1.688,1.38],[-3.3,1.688,1.24],[-3.52,1.682,1.18],[-3.65,1.636,1.166],[-3.702,1.54,1.164],[-3.735,1.42,1.15],[-3.79,1.31,1.115],[-3.8,1.23,1.075],[-3.785,1.14,1.056],[-3.765,1.06,1.052],[-3.755,1.01,1.052]];
+  const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],sz*p[2])),false,'centripetal'),L=cv.getLength();
+  add(torcido(cv),CABO,P);
+  /* luva prensada: acompanha a ponta do cabo e afina no sentido do cabo */
+  const luva=(u0,u1)=>{const q=[];for(let i=0;i<=8;i++)q.push(cv.getPointAt(u0+(u1-u0)*i/8));const g=new T.TubeGeometry(new T.CatmullRomCurve3(q),24,1,20,false),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+   for(let i=0;i<p.count;i++){const t=uv.getX(i),r=(t<0.12?0.034+0.007*t/0.12:0.041-0.011*(t-0.12)/0.88)-1;p.setXYZ(i,p.getX(i)+n.getX(i)*r,p.getY(i)+n.getY(i)*r,p.getZ(i)+n.getZ(i)*r)}
+   g.computeVertexNormals();add(g,LUVA,P)};
+  luva(0,0.24/L);luva(1,1-0.24/L);
+  /* alça: laço grosso e liso, em gota */
+  const alca=(pos,rot)=>{const g=new T.Group();g.position.set(...pos);g.rotation.set(...rot);extG.add(g);
+   const v=[new T.Vector3(0.008,-0.02,0)];for(let i=0;i<=28;i++){const a=-Math.PI*0.5+0.42+(Math.PI*2-0.84)*i/28;v.push(new T.Vector3(Math.cos(a)*0.064,0.15+Math.sin(a)*0.07,0))}v.push(new T.Vector3(-0.008,-0.02,0));
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(v,false,'centripetal'),64,0.026,14,false),LUVA,P,g)};
+  alca([-3.753,1.0,sz*1.052],[Math.PI,Math.PI/2,0]);
+  alca([1.43,1.486,sz*1.5],[Math.PI/2,0,-Math.PI/2]);
+  /* presilhas que prendem o cabo ao chassi */
+  for(const [x,y,z] of[[1.0,1.478,1.5],[0.2,1.478,1.515],[-0.6,1.478,1.505],[-1.2,1.478,1.51],[-1.98,1.639,1.517]]){
+   add(box(0.055,0.008,0.115),M.dark,P,null,[x,y-0.025,sz*z]);add(new T.TorusGeometry(R+0.005,0.006,8,20,Math.PI),M.dark,P,null,[x,y,sz*z],[0,Math.PI/2,0]);
+   for(const d of[0.045,-0.045])add(cyl(0.008,0.008,0.011,6),M.steel,P,null,[x,y-0.018,sz*z+d])}
+ }}
 
 /* ================= TREM DE ROLAMENTO ================= */
 const TZ=1.35;
@@ -1723,7 +1747,33 @@ ocular('emesoc',tl(0.675,2.05,-0.56),{bino:1,brow:1});
  I(rbox(0.17,0.17,0.13,0.025),SYS.sct,'extensor',tl(0.16,2.08,-0.93));I(rbox(0.025,0.11,0.1,0.008),0x2b2c2a,'extensor',tl(0.07,2.06,-0.92));
  ocular('extensor',tl(0.06,2.06,-0.92),{brow:1})}
 grips('punhoatdr',tl(0.62,1.58,-0.56),1,0);
-I(box(0.85,0.09,0.09),SYS.sct,'tzf',tl(1.42,1.87,-0.33));I(cyl(0.04,0.04,0.1,12),0x111111,'tzf',tl(0.95,1.87,-0.33),ROTZ);
+/* luneta TZF: a objetiva sai alinhada com o furo do escudo; a cabeça da frente desloca o eixo para cima e o corpo passa por cima do
+   freio de recuo direito até a ocular, à esquerda da binocular do EMES. Seletores numa placa voltada para o atirador */
+{const {g,r}=partG('tzf',tl(0,0,0)),CR=0xe7dfc6,BK=0x17181a,Y=2.022,Z=-0.355,k=(...a)=>{const m=r(...a);m.userData.cor=true;return m},
+ ST=new T.MeshStandardMaterial({color:0xb4b6b2,metalness:0.75,roughness:0.3}),VD=new T.MeshStandardMaterial({color:0x16283a,roughness:0.12,metalness:0.4});
+ /* objetiva e cabeça da frente */
+ r(cyl(0.034,0.034,0.2,28),CR,[1.87,1.87,-0.33],ROTZ);k(cyl(0.037,0.037,0.022,28),BK,[1.965,1.87,-0.33],ROTZ);k(cyl(0.029,0.029,0.003,28),VD,[1.977,1.87,-0.33],ROTZ);
+ r(rbox(0.17,0.25,0.095,0.014),CR,[1.69,1.945,-0.342]);k(cyl(0.041,0.041,0.014,28),ST,[1.78,1.87,-0.33],ROTZ);
+ k(rbox(0.12,0.016,0.075,0.004),BK,[1.69,2.077,-0.342]);for(let i=0;i<6;i++)k(box(0.008,0.012,0.07),BK,[1.645+i*0.018,2.09,-0.342]);
+ for(const y of[1.86,2.03])for(const x of[1.625,1.755])k(cyl(0.006,0.006,0.005,6),ST,[x,y,-0.391],ROTX);
+ /* corpo, com luvas e as duas tampas de cima */
+ r(cyl(0.036,0.036,0.83,32),CR,[1.195,Y,Z],ROTZ);
+ for(const [x,l] of[[1.58,0.05],[1.33,0.09],[1.17,0.05],[0.95,0.03],[0.83,0.03]])r(cyl(0.0395,0.0395,l,32),CR,[x,Y,Z],ROTZ);
+ for(const x of[1.383,1.277,1.2,1.14])k(cyl(0.0402,0.0402,0.004,32),0x8f8a78,[x,Y,Z],ROTZ);
+ r(cyl(0.033,0.036,0.05,28),CR,[1.33,2.072,Z]);k(cyl(0.034,0.034,0.007,28),CR,[1.33,2.1,Z]);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;k(cyl(0.0032,0.0032,0.004,10),ST,[1.33+Math.cos(a)*0.026,2.105,Z+Math.sin(a)*0.026])}
+ r(cyl(0.021,0.023,0.045,24),CR,[1.17,2.072,Z]);k(cyl(0.022,0.022,0.01,24),BK,[1.17,2.099,Z]);
+ /* placa dos seletores: elevação em cima, azimute embaixo e distância no lado */
+ r(rbox(0.05,0.15,0.09,0.004),CR,[1.245,1.94,-0.436]);r(box(0.06,0.03,0.06),CR,[1.25,2.0,-0.395]);
+ for(const y of[1.975,1.906]){k(cyl(0.03,0.03,0.012,40),BK,[1.214,y,-0.436],ROTZ);for(let i=0;i<24;i++){const a=i/24*Math.PI*2;k(box(0.0015,0.0055,0.0011),0xe8e8e2,[1.2075,y+Math.cos(a)*0.0255,-0.436+Math.sin(a)*0.0255],[a,0,0])}
+  k(cyl(0.017,0.019,0.014,6),BK,[1.202,y,-0.436],ROTZ);k(cyl(0.0085,0.0085,0.006,20),ST,[1.193,y,-0.436],ROTZ);
+  k(cyl(0.004,0.004,0.01,12),ST,[1.215,y-0.02,-0.474],ROTZ);k(box(0.006,0.007,0.022),BK,[1.209,y-0.026,-0.481],[-0.6,0,0])}
+ for(const y of[2.007,1.873])for(const z of[-0.4,-0.474])k(cyl(0.004,0.004,0.004,12),ST,[1.219,y,z],ROTZ);
+ k(cyl(0.021,0.021,0.02,32),BK,[1.245,1.985,-0.491],ROTX);k(cyl(0.006,0.006,0.004,12),ST,[1.245,1.985,-0.502],ROTX);
+ /* cabeça da ocular */
+ r(rbox(0.105,0.098,0.12,0.012),CR,[0.733,2.055,-0.392]);r(rbox(0.022,0.08,0.075,0.008),0x2b2c2a,[0.673,2.052,-0.425]);
+ k(new T.PlaneGeometry(0.075,0.032),tagTex(300,128,(q,w,h)=>{q.fillStyle='#1b1c1d';q.fillRect(0,0,w,h);q.fillStyle='#d8d8d0';q.font='700 44px sans-serif';q.fillText('TZF 3A',w/2,42);q.fillRect(40,78,220,6);q.fillRect(40,98,150,6)}),[0.742,2.1052,-0.385],[-Math.PI/2,0,-Math.PI/2]);
+ fundir('tzf',g)}
+ocular('tzf',tl(0.663,2.052,-0.425),{brow:1});
 eBox('laser',0.32,0.1,0.26,tl(1.5,2.3,0.32),WH,{warn:true});
 I(cyl(0.075,0.075,0.34,28),SYS.sct,'trpoc',tl(0.2,2.18,-0.6));I(cyl(0.088,0.088,0.035,28),0xb9b5a8,'trpoc',tl(0.2,2.33,-0.6));I(cyl(0.085,0.085,0.025,28),0xb9b5a8,'trpoc',tl(0.2,2.08,-0.6));
 /* TRP: ocular monocular */
@@ -1734,8 +1784,8 @@ for(const x of[0.08,0.16])I(cyl(0.012,0.012,0.02,12),0x1a1a1a,'trpoc',tl(x,1.95,
 I(box(0.45,0.26,0.38),SYS.sct,'computador',tl(-0.32,1.08,-0.62));
 cmdGrip('punho',tl(0.08,1.7,-0.9),0);
 /* unidade de comando do atirador (duas seções) e unidade de controle do computador de tiro */
-panel('ucatdr',440,420,0.22,0.21,tl(0.70,1.9,-0.445),-Math.PI/2,drawUcAtdrL,[['sel',140,195],['lamp',65,280],['knob',70,368],['knob',160,368],['tog',270,240],['tog',370,240],['tog',370,340]],true);
-panel('ucatdr',440,580,0.22,0.29,tl(0.70,1.86,-0.675),-Math.PI/2,drawUcAtdrR,[['knob',60,80],['knob',150,80],['knob',275,80],['knob',375,80],['knob',130,220],['knob',220,220],['tog',380,225],['tog',50,350],['tog',150,350],['tog',250,350],['tog',50,460],['knob',150,470],['knob',250,470],['knob',375,370],['tog',375,505]],true);
+panel('ucatdr',440,420,0.22,0.21,tl(0.70,1.88,-0.52),-Math.PI/2,drawUcAtdrL,[['sel',140,195],['lamp',65,280],['knob',70,368],['knob',160,368],['tog',270,240],['tog',370,240],['tog',370,340]],true);
+panel('ucatdr',440,580,0.22,0.29,tl(0.70,1.84,-0.75),-Math.PI/2,drawUcAtdrR,[['knob',60,80],['knob',150,80],['knob',275,80],['knob',375,80],['knob',130,220],['knob',220,220],['tog',380,225],['tog',50,350],['tog',150,350],['tog',250,350],['tog',50,460],['knob',150,470],['knob',250,470],['knob',375,370],['tog',375,505]],true);
 panel('uccomp',500,480,0.25,0.24,tl(0.72,2.23,-0.57),-Math.PI/2,drawUcComp,[['key',50,70],['tog',190,70],['tog',300,70],['tog',435,70],['tog',60,200],['knob',60,295],['sel',150,205],['tog',435,200],['knob',435,300],['knob',160,305],['knob',245,305],['knob',330,305],...[60,130,200,300,370,440].flatMap(x=>[['knob',x,395],['knob',x,445]])],true,0.45);
 panel('uccmt',520,300,0.26,0.15,tl(-0.4,1.95,-1.0),0,drawUcCmt,[['lamp',70,92],['lamp',160,92],['lamp',250,92],['lamp',340,92],['lamp',440,92],['tog',58,226],['key',172,214],['tog',340,226]],true);
 /* UC do Aux Atdr: uma caixa retangular preta presa ao teto, centralizada sobre o posto do Aux Atdr, à frente da escotilha, com a face voltada para baixo */
@@ -2014,7 +2064,7 @@ const anchors={};
 function computeAnchors(){extG.updateMatrixWorld(true);intG.updateMatrixWorld(true);const bb=new T.Box3(),c=new T.Vector3();
   for(const id in partMeshes){const ms=partMeshes[id];let near=ms.filter(m=>{bb.setFromObject(m);bb.getCenter(c);return c.z<0.05});if(!near.length)near=ms;
     bb.makeEmpty();near.forEach(m=>bb.expandByObject(m));bb.getCenter(c);anchors[id]=[c.x,c.y,c.z]}
-  const fix={canhao:[6.1,1.85],antena:null,mtraae:null};anchors.canhao=[6.0,1.85,0];anchors.lagarta=[0.9,0.05,anchors.lagarta[2]];anchors.seldisp=[0.7,1.92,0.4];anchors.porao=[-1.1,1.335,0.04];anchors.dinamo=[0.66,1.5,0.37];}
+  const fix={canhao:[6.1,1.85],antena:null,mtraae:null};anchors.canhao=[6.0,1.85,0];anchors.lagarta=[0.9,0.05,anchors.lagarta[2]];anchors.seldisp=[0.7,1.92,0.4];anchors.porao=[-1.1,1.335,0.04];anchors.tzf=[1.05,2.03,0.355];anchors.cabos=[-2.2,1.66,-1.52];anchors.dinamo=[0.66,1.5,0.37];}
 computeAnchors();
 
 const labelEls={};
@@ -2042,7 +2092,7 @@ function pan(dx,dy){const r=canvas.getBoundingClientRect(),s=2*dist*Math.max(1,1
 function focusPoint(p,d){goal={th,ph,d:Math.min(dist,d),tg:[p.x,p.y,p.z]};req()}
 /* peças que só se veem bem de um ângulo: o recuperador, por baixo dos aparelhos do atirador; o seletor, do assento do atirador;
    a parede corta-fogo, de frente, olhando para a retaguarda */
-const VISTA={recup:{th:1.95,ph:1.62,d:0.95,tg:[1.22,1.655,0.32]},seldisp:{th:2.12,ph:1.4,d:0.6,tg:[0.7,1.77,0.39]},dinamo:{th:2.85,ph:1.1,d:0.8,tg:[0.72,1.46,0.41]},porao:{th:0,ph:1.5,d:0.5,tg:[-1.1,1.285,-0.09]},disjcf:{th:0,ph:1.52,d:1.6,tg:[-1.08,1.06,0]}};
+const VISTA={recup:{th:1.95,ph:1.62,d:0.95,tg:[1.22,1.655,0.32]},seldisp:{th:2.12,ph:1.4,d:0.6,tg:[0.7,1.77,0.39]},tzf:{th:3.5,ph:0.95,d:1.2,tg:[1.22,1.98,0.35]},dinamo:{th:2.85,ph:1.1,d:0.8,tg:[0.72,1.46,0.41]},porao:{th:0,ph:1.5,d:0.5,tg:[-1.1,1.285,-0.09]},disjcf:{th:0,ph:1.52,d:1.6,tg:[-1.08,1.06,0]}};
 function focus(id){if(VISTA[id]&&xray){goal=VISTA[id];req();return}const a=anchors[id];if(!a)return;focusPoint(new T.Vector3(...a),xray?1.6:6)}
 const ptrs=new Map();let downPos=null,pinch0=0,dist0=0,mid0=null,panMode=false,lastTap=0;
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2196,6 +2246,7 @@ P.push({id:'intercom',g:'Comunicações',n:'Caixa de comando do intercomunicador
 P.push({id:'indrecuo',g:'Armamento',n:'Indicador de recuo',img:'i_recuo',f:'Trilho graduado no suporte esquerdo do cesto de estojos, ao lado da culatra. O recuo do canhão empurra o indicador, e o Aux Atdr lê no trilho quanto o canhão recuou.',d:['Antes de cada tiro: indicador entre 0 e 50 mm','Recuo normal: 270 a 280 mm','290 mm: atenção, o Aux Atdr alerta o Cmt','300 mm (campo vermelho): cessar fogo, há risco de dano ao canhão']});
 P.push({id:'seldisp',g:'Armamento',n:'Seletor de disparo (PRINCIPAL/EMERGÊNCIA)',img:'a_seletor',cap1:'Transmissor de corrente de ignição e seletor de disparo',more:[['a_fluxop','Disparo principal'],['a_fluxoe','Disparo de emergência']],f:'À esquerda do atirador, na coluna ao lado da culatra, junto ao transmissor de corrente de ignição. Define por qual circuito a corrente de disparo do canhão chega ao transmissor.',d:['PRINCIPAL (etiqueta verde): dispara pelos punhos, com o hidráulico ligado, ou pelo botão da manivela de elevação, em OBSERVAÇÃO ou com o hidráulico desligado','EMERGÊNCIA (etiqueta vermelha): dispara pela tecla de disparo de emergência (dínamo), sem depender da alimentação da torre','O dínamo fica abaixo do seletor, no pé da mesma coluna','Na situação de base e no incidente de tiro, conferir o seletor em PRINCIPAL']});
 P.push({id:'disjcf',g:'Sistema elétrico do chassi',n:'Disjuntores da parede corta-fogo',img:'is_cxprinc',cap1:'Caixa de disjuntores principal, sem a tampa',more:[['i_corta','Parede corta-fogo'],['i_corta2','Esquema da parede corta-fogo'],['is_batcx','Ligação das baterias à caixa']],f:'Caixa de disjuntores principal, na parede que separa o compartimento de combate do compartimento do motor. Recebe os cabos das baterias e distribui a alimentação da VBC. No modelo, aparece sem a tampa.',d:['À esquerda, de cima para baixo, três disjuntores de 400 A: circuito contínuo da torre, circuito de carga e, em vermelho, motor de partida e tomadas auxiliares','Ao centro, na peça oval, dois de 100 A: IM à esquerda e IP à direita','Embaixo, à direita: conexão de emergência da bomba de combustível, ao lado da tomada normal','Antes de uma partida de emergência, conferir se estão armados','Antes de retirar as baterias ou o conjunto de força, desligar todos']});
+P.push({id:'cabos',g:'Chassi',n:'Cabos de aço para reboque',img:'x_tras',cap1:'Alças dos dois cabos penduradas na traseira',more:[['x_lateral2','Cabo sobre a borda do chassi'],['x_lateral3','Cabo ao longo da lateral']],f:'Dois cabos, um de cada lado da viatura. Correm pela borda do chassi, passam por cima das grades do motor e descem pela traseira.',d:['Rebocar com cabo de aço só através campo; o normal é usar o cambão','Partida por reboque: JAMAIS usar cabo de aço','Reboque acima de 500 m: desacoplar a transmissão final','Manobra de força: manter distância maior que o comprimento do cabo','Antes do vau com preparação, deixar os cabos prontos para soltura rápida']});
 P.push({id:'dinamo',g:'Armamento',n:'Dínamo do disparo de emergência',img:'a_dinamo',cap1:'Seletor de disparo e tecla vermelha do dínamo',more:[['a_fluxoe','Fluxo do disparo de emergência']],f:'À esquerda do atirador, abaixo do seletor de disparo. Ao apertar a tecla vermelha, o dínamo gera a corrente que aciona a espoleta elétrica da munição.',d:['Só dispara com o seletor em EMERGÊNCIA','Funciona em qualquer nível operacional e com o IP desligado','É o disparo usado em TORRE DESLIGADA, com a pontaria pela luneta TZF','Caminho da corrente: tecla de disparo de emergência (dínamo), transmissor de corrente de ignição e canhão','No incidente de tiro, só entra depois das verificações previstas, com o seletor em EMERGÊNCIA']});
 P.push({id:'came',g:'Armamento',n:'Came semiautomático',img:'i_came',f:'Fica sob a traseira do berço, com a manivela do lado do Aux Atdr. Na volta em bateria, comanda a abertura da culatra, a ejeção do estojo e a compressão da mola de fechamento.',d:['Manivela à frente: posição normal, a culatra abre sozinha depois do tiro','Manivela à retaguarda: posição DQBN, a culatra fica fechada depois do tiro','Em DQBN, o Aux Atdr abre a culatra para ejetar o estojo']});
 P.push({id:'motorelet',g:'Controle de tiro',n:'Motor elétrico',img:'i_atdr2',cap1:'Posto do atirador: o motor fica abaixo dos punhos',f:'Na parte de baixo do grupo de potência, à frente do atirador. Aciona a bomba que leva o óleo do reservatório para o acumulador principal.',d:['Liga com cerca de 80 bar e desliga com cerca de 115 bar, pelo interruptor de pressão','Quem liga e desliga é um relé na caixa relé da torre','Até atingir 115 bar: até 12,5 segundos; mais de 15 segundos, informar a manutenção','Superaquecimento: cerca de 132 °C no motor gera a falha A2 no RPP 1-11']});
@@ -2383,7 +2434,7 @@ const CR=[['cr_aman','AMAN'],['cr_ccav','Curso de Cavalaria'],['cr_bld','Blindad
 $('#foot').innerHTML=CR.map(([k,a,c])=>`<img src="${IMG[k].u}" alt="${a}">`).join('')+'<span>Curso de Cavalaria · Academia Militar das Agulhas Negras</span>';
 /* ---------- MODELO 3D ---------- */
 const ANCH={
- ext:['canhao','camisa','elim','escudo','emes','trp','perisc','escaux','mtraae','antena','fum','blind','escmun','escmot','elos','farol','paralama','motor','saias','tensora','tensao','rodas','rodetes','suspensao','motora','lagarta','admext'],
+ ext:['canhao','camisa','elim','escudo','emes','trp','perisc','escaux','mtraae','antena','fum','blind','escmun','escmot','elos','farol','paralama','motor','saias','tensora','tensao','rodas','rodetes','suspensao','motora','lagarta','admext','cabos'],
  int:['culatra','indrecuo','came','gpot','motorelet','mecdir','radiocmt','radio','intercom','voltimetro','freios','cesto','coax','exaustor','seldisp','dinamo','emesoc','punhoatdr','tzf','laser','trpoc','ucatdr','uccmt','dittcu','ucaux','postoatdr','postocmt','computador','postoaux','contato','deriv','relet','uet','mono','dit','cinta','colmeia','junta','trava','extensor','punho','uccomp','recup','crp','disjcf','porao','motor','assmot','volante','freioest','pedais','cxmarchas','painelmot','perimot','antiinc']
 };
 let M3=null,m3x=0,m3sel=null;
@@ -2506,7 +2557,7 @@ function topicHTML(t,n){
     fc();out+=`<div class="cublk">${linesHTML(L)}</div>`}
   fc();
   return `<section class="cutp" id="tp${n}"><div class="tphd"><span>${n+1}</span><h3>${esc(t.h||'Visão geral')}</h3></div>${out}</section>`}
-const LPART={'0A':['canhao','emes','trp'],'1A_1':['motor'],'1A_3':['motor','admext'],'1B_1':['escmot','postomot','assmot','volante','freioest','pedais','perimot','painelmot','cxmarchas','antiinc'],'1C_1':['rodas','motora','tensora','tensao','lagarta','saias'],'1D_1':['junta','bomba','porao'],'1A_7':['disjcf'],'1E_4':['porao'],'1D_3':['antena','radioaux'],'2A_1':['contato','deriv','relet','uet'],'2A_3':['punhoatdr','gpot','motorelet','mecdir'],'2B_1':['computador','uccomp','ucatdr','uccmt','ucaux'],'2B_6':['computador','uccomp'],'2B_8':['ucatdr','punho'],'2B_3':['trp','trpoc'],'2B_4':['emes','emesoc','laser'],'2B_5':['dit','dittcu'],'2B_7':['uet'],'3A_1':['canhao','culatra','seldisp','dinamo','indrecuo','came','freios','exaustor','elim','camisa'],'3B_1':['mtraae','coax'],'3B_2':['fum'],'3C_1':['cinta','colmeia']};
+const LPART={'0A':['canhao','emes','trp'],'1A_1':['motor'],'1A_3':['motor','admext'],'1B_1':['escmot','postomot','assmot','volante','freioest','pedais','perimot','painelmot','cxmarchas','antiinc'],'1C_1':['rodas','motora','tensora','tensao','lagarta','saias'],'1D_1':['junta','bomba','porao'],'1A_7':['disjcf'],'1E_1':['cabos'],'1E_4':['porao','cabos'],'1D_3':['antena','radioaux'],'2A_1':['contato','deriv','relet','uet'],'2A_3':['punhoatdr','gpot','motorelet','mecdir'],'2B_1':['computador','uccomp','ucatdr','uccmt','ucaux'],'2B_6':['computador','uccomp'],'2B_8':['ucatdr','punho'],'2B_3':['trp','trpoc'],'2B_4':['emes','emesoc','laser'],'2B_5':['dit','dittcu'],'2B_7':['uet'],'3A_1':['canhao','culatra','seldisp','dinamo','indrecuo','came','freios','exaustor','elim','camisa'],'3B_1':['mtraae','coax'],'3B_2':['fum'],'3C_1':['cinta','colmeia']};
 // PDFs dos resumos das instruções no Google Drive (doc: [título, link]); LPDF liga cada lição aos seus PDFs.
 const PDFDOC={"n01":["01. Normas de Segurança","https://drive.google.com/file/d/1CjlIVjjgn78pj3F3D4I7rYv1T_thwhKQ/view"],"n02":["02. Características Básicas da VBC","https://drive.google.com/file/d/167WhrQ6zfruqHN5Ba3tanATXOOd65MS7/view"],"n03":["03. Escola da Guarnição","https://drive.google.com/file/d/1JZr7aOQrEnGR6y3C1a6wi5F7OIAVH531/view"],"n04":["04. Suspensão e Trens de Rolamento","https://drive.google.com/file/d/1meyAgzdBrZiM2pc7ylVUGRmUUuDFChXK/view"],"n05":["05. Sistema de Vedação","https://drive.google.com/file/d/1JEuoB9d_I1fA8_t2d8EfzUWdnI0609ZA/view"],"f05":["Ficha de Tarefa 05-01 - Passagem de Vau","https://drive.google.com/file/d/1PZyWnB6RxpYYZC8sUjLuYOxZHWdxevMe/view"],"n06":["06. Motor e Sistemas Anexos","https://drive.google.com/file/d/1pxSxWW4ymwurR2iB4AZqy5bxdoyV0dCc/view"],"n07":["07. Compartimento do Motorista","https://drive.google.com/file/d/1rPJTAHVUGlu4_FzugntBM1-K1S3bGvn9/view"],"n08":["08. Sistema DQBRN","https://drive.google.com/file/d/1LlX4rCIsO7F4L2F_sWKF2kJtLgXRaldX/view"],"n09":["09. Sistema de Comunicações e Intercom","https://drive.google.com/file/d/1hFVId2DwzD25tBbLllux6LQlqb_3fqRe/view"],"n10":["10. Sistema Eletro-Hidráulico","https://drive.google.com/file/d/1iLYgdzmJOgiz8e3I1t63xJrlxDAID_6t/view"],"n11":["11. Sistema de Controle de Tiro","https://drive.google.com/file/d/1mf_jtiOoLr67toy5q0Xb0kQbRoLuKbAX/view"],"n12":["12. Lunetas TZF e TRP","https://drive.google.com/file/d/1b2YOk8futTLe8mTzX733PbGl3D5BWHoY/view"],"n13":["13. Canhão 105 mm L7A3","https://drive.google.com/file/d/1qrM1Mda9CmCpzk0v9lf0bWjsSqGju1Qb/view"],"p01":["01. Apresentação do Pel CC","https://drive.google.com/file/d/182Z4lUr29M8ToxNY9s4jojJg1f1YB6Pf/view"],"p02":["02. Maneabilidade","https://drive.google.com/file/d/1UVOnolx4QqaVdQegPey9iTstgDSii13X/view"],"p03":["03. O Pel CC em Operações","https://drive.google.com/file/d/1CHUJ-BuBX_-wuNf1MBIHE2gO1cWWIG_w/view"],"p04":["04. Técnicas de Ação Imediata","https://drive.google.com/file/d/19HPLDCjej_RdZJ2KCLptMNDAE41yarvt/view"],"p05":["05. Coordenação dos Fogos Diretos","https://drive.google.com/file/d/1QcKwVvX35MOBzfkeqcH54iCkSTlV9EGP/view"]};
 const LPDF={"0A":["n02"],"0A_2":["n01"],"0A_3":["n03"],"1C_1":["n04"],"1D_1":["n05"],"1D_2":["n08"],"1D_3":["n09"],"1E_4":["n05","f05"],"2B_3":["n12"],"3A_1":["n13"],"1A_1":["n06"],"1A_2":["n06"],"1A_3":["n06"],"1A_4":["n06"],"1A_5":["n06"],"1A_6":["n06"],"1A_7":["n06"],"1A_8":["n06"],"1B_1":["n07"],"1B_2":["n07"],"1B_3":["n07"],"1E_1":["n07"],"1E_2":["n07"],"1E_3":["n07"],"2A_1":["n10"],"2A_2":["n10"],"2A_3":["n10"],"2A_4":["n10"],"2B_1":["n11"],"2B_4":["n11"],"2B_5":["n11"],"2B_6":["n11"],"2B_7":["n11"],"2B_8":["n11"],"4A_1":["p01"],"4A_2":["p01"],"4A_3":["p01"],"4A_4":["p01"],"4A_5":["p01"],"4C_1":["p02"],"4C_2":["p02"],"4C_3":["p02"],"4C_4":["p02"],"4C_5":["p02"],"4C_6":["p02"],"4D_1":["p03"],"4D_2":["p03"],"4D_3":["p03"],"4D_4":["p03"],"4D_5":["p03"],"4D_6":["p03"],"4D_7":["p03"],"4D_8":["p03"],"4E_1":["p04"],"4E_2":["p04"],"4E_3":["p04"],"4E_4":["p04"],"4E_5":["p04"],"4E_6":["p04"],"4E_7":["p04"],"4F_1":["p05"],"4F_2":["p05"],"4F_3":["p05"],"4F_4":["p05"],"4F_5":["p05"],"4F_6":["p05"],"4F_7":["p05"]};
